@@ -3,99 +3,251 @@ local UIS = game:GetService("UserInputService")
 local Run = game:GetService("RunService")
 local P = Plrs.LocalPlayer
 
-if P:WaitForChild("PlayerGui"):FindFirstChild("ManausAdminPanel") then P.PlayerGui.ManausAdminPanel:Destroy() end
-if P.PlayerGui:FindFirstChild("ManausKeySystem") then P.PlayerGui.ManausKeySystem:Destroy() end
+if P:WaitForChild("PlayerGui"):FindFirstChild("ManausMovementPanel") then P.PlayerGui.ManausMovementPanel:Destroy() end
 
 local vol, inf, inv, ncl, vv = false, false, false, false, 60
+local partesOcultas = {}
+local flyConnection = nil
+
 local function miH() return P.Character and P.Character:FindFirstChildOfClass("Humanoid") end
 local function miR() return P.Character and P.Character:FindFirstChild("HumanoidRootPart") end
 
-_G.CargarManaus = function()
-    local SG = Instance.new("ScreenGui", P.PlayerGui) SG.Name, SG.ResetOnSpawn = "ManausAdminPanel", false
-    local MF = Instance.new("Frame", SG) MF.Size, MF.Position, MF.BackgroundColor3, MF.Active, MF.Draggable = UDim2.new(0, 240, 0, 340), UDim2.new(0.05, 0, 0.2, 0), Color3.fromRGB(30,30,30), true, true
-    Instance.new("UICorner", MF).CornerRadius = UDim.new(0, 12)
-    local T = Instance.new("TextLabel", MF) T.Size, T.BackgroundColor3, T.Text, T.TextColor3, T.Font, T.TextSize, T.ZIndex = UDim2.new(1, 0, 0, 40), Color3.fromRGB(45,45,45), "MANAU'S PANEL v1.1", Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 16, 3
-    Instance.new("UICorner", T).CornerRadius = UDim.new(0, 12)
-    local BC = Instance.new("TextButton", MF) BC.Size, BC.Position, BC.BackgroundColor3, BC.Text, BC.TextColor3, BC.Font, BC.TextSize, BC.ZIndex = UDim2.new(0, 30, 0, 30), UDim2.new(1, -35, 0, 5), Color3.fromRGB(180,40,40), "X", Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 16, 4
-    Instance.new("UICorner", BC).CornerRadius = UDim.new(0, 6)
-    local BT = Instance.new("TextButton", SG) BT.Size, BT.Position, BT.BackgroundColor3, BT.Text, BT.TextColor3, BT.Font, BT.TextSize, BT.Visible, BT.ZIndex = UDim2.new(0, 40, 0, 40), UDim2.new(0, 15, 0, 15), Color3.fromRGB(20,20,20), "M", Color3.fromRGB(0,255,150), Enum.Font.SourceSansBold, 18, false, 4
-    Instance.new("UICorner", BT).CornerRadius = UDim.new(0, 20)
-    BC.MouseButton1Click:Connect(function() MF.Visible, BT.Visible = false, true end)
-    BT.MouseButton1Click:Connect(function() MF.Visible, BT.Visible = true, false end)
-    local SF = Instance.new("ScrollingFrame", MF) SF.Size, SF.Position, SF.BackgroundTransparency, SF.CanvasSize, SF.ScrollBarThickness, SF.ZIndex = UDim2.new(1, 0, 1, -45), UDim2.new(0, 0, 0, 45), 1, UDim2.new(0, 0, 0, 490), 6, 2
-    local function cB(no, tx, po)
-        local b = Instance.new("TextButton", SF) b.Name, b.Size, b.Position, b.BackgroundColor3, b.Text, b.TextColor3, b.Font, b.TextSize, b.ZIndex = no, UDim2.new(0, 95, 0, 40), po, Color3.fromRGB(55,55,55), tx, Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 13, 2
-        Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8) return b
-    end
-    local function cE(no, tx, po)
-        local l = Instance.new("TextLabel", SF) l.Name, l.Size, l.Position, l.BackgroundTransparency, l.Text, l.TextColor3, l.Font, l.TextSize, l.ZIndex = no, UDim2.new(0, 205, 0, 20), po, 1, tx, Color3.fromRGB(180,180,180), Enum.Font.SourceSansItalic, 13, 2 return l
-    end
-    local bFly, bInv = cB("FlyB", "Fly: OFF", UDim2.new(0, 15, 0, 15)), cB("InvB", "Invis: OFF", UDim2.new(0, 125, 0, 15))
-    local bFSM, bFSA = cB("FSM", "- Vel. Vuelo", UDim2.new(0, 15, 0, 70)), cB("FSA", "+ Vel. Vuelo", UDim2.new(0, 125, 0, 70))
-    local lFS = cE("LFS", "Velocidad Vuelo: 60", UDim2.new(0, 15, 0, 115))
-    local bWM, bWA = cB("WMe", "- WalkSpeed", UDim2.new(0, 15, 0, 145)), cB("WMa", "+ WalkSpeed", UDim2.new(0, 125, 0, 145))
-    local lWS = cE("LWS", "Velocidad Caminar: 16", UDim2.new(0, 15, 0, 190))
-    local bJM, bJA = cB("JMe", "- Salto", UDim2.new(0, 15, 0, 220)), cB("JMa", "+ Salto", UDim2.new(0, 125, 0, 220))
-    local lJP = cE("LJP", "Poder de Salto: 50", UDim2.new(0, 15, 0, 265))
-    local bIJ = cB("BIJ", "Inf Jump: OFF", UDim2.new(0, 15, 0, 295)) bIJ.Size = UDim2.new(0, 205, 0, 40)
-    local bNC = cB("BNC", "Noclip: OFF", UDim2.new(0, 15, 0, 345)) bNC.Size = UDim2.new(0, 205, 0, 40)
-    local function act()
-        lFS.Text = "Velocidad Vuelo: " .. vv local h = miH()
-        if h then lWS.Text = "Velocidad Caminar: " .. math.floor(h.WalkSpeed) lJP.Text = h.UseJumpPower and ("Poder de Salto: " .. math.floor(h.JumpPower)) or ("Altura de Salto: " .. math.floor(h.JumpHeight)) end
-    end
-    task.spawn(function() while true do act() local h = miH() if h and (h:GetState() == Enum.HumanoidStateType.Ragdoll or h:GetState() == Enum.HumanoidStateType.FallingDown) then h:ChangeState(Enum.HumanoidStateType.GettingUp) end task.wait(0.3) end end)
-    Run.Stepped:Connect(function() if ncl and P.Character then for _, p in ipairs(P.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end end end)
-    bFSA.MouseButton1Click:Connect(function() vv = math.clamp(vv + 15, 10, 500) act() end)
-    bFSM.MouseButton1Click:Connect(function() vv = math.clamp(vv - 15, 10, 500) act() end)
-    bWA.MouseButton1Click:Connect(function() local h = miH() if h then h.WalkSpeed = h.WalkSpeed + 10 act() end end)
-    bWM.MouseButton1Click:Connect(function() local h = miH() if h then h.WalkSpeed = math.max(0, h.WalkSpeed - 10) act() end end)
-    bJA.MouseButton1Click:Connect(function() local h = miH() if h then if h.UseJumpPower then h.JumpPower = h.JumpPower + 15 else h.JumpHeight = h.JumpHeight + 5 end act() end end)
-    bJM.MouseButton1Click:Connect(function() local h = miH() if h then if h.UseJumpPower then h.JumpPower = math.max(0, h.JumpPower - 15) else h.JumpHeight = math.max(0, h.JumpHeight - 5) end act() end end)
-    bIJ.MouseButton1Click:Connect(function() inf = not inf bIJ.Text = inf and "Inf Jump: ON" or "Inf Jump: OFF" bIJ.BackgroundColor3 = inf and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(55, 55, 55) end)
-    bNC.MouseButton1Click:Connect(function() ncl = not ncl bNC.Text = ncl and "Noclip: ON" or "Noclip: OFF" bNC.BackgroundColor3 = ncl and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(55, 55, 55) end)
-    UIS.JumpRequest:Connect(function() if inf then local h = miH() if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end end)
-    bFly.MouseButton1Click:Connect(function()
-        vol = not vol bFly.Text = vol and "Fly: ON" or "Fly: OFF" bFly.BackgroundColor3 = vol and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(55, 55, 55)
-        local r, h = miR(), miH() if not r or not h then return end
-        if vol then
-            local bv = Instance.new("BodyVelocity", r) bv.Name, bv.MaxForce, bv.Velocity = "MVel", Vector3.new(1,1,1)*math.huge, Vector3.new(0,0,0)
-            local bg = Instance.new("BodyGyro", r) bg.Name, bg.MaxTorque, bg.CFrame = "MGyro", Vector3.new(1,1,1)*math.huge, r.CFrame
-            task.spawn(function()
-                while vol and r and r:FindFirstChild("MVel") do
-                    local cam, d = workspace.CurrentCamera.CFrame, Vector3.new(0,0,0)
-                    if UIS:IsKeyDown(Enum.KeyCode.W) then d = d + cam.LookVector end
-                    if UIS:IsKeyDown(Enum.KeyCode.S) then d = d - cam.LookVector end
-                    if UIS:IsKeyDown(Enum.KeyCode.A) then d = d - cam.RightVector end
-                    if UIS:IsKeyDown(Enum.KeyCode.D) then d = d + cam.RightVector end
-                    if UIS:IsKeyDown(Enum.KeyCode.Space) then d = d + Vector3.new(0,1,0) end
-                    if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then d = d - Vector3.new(0,1,0) end
-                    r.MVel.Velocity = d.Magnitude > 0 and (d.Unit * vv) or Vector3.new(0,0,0) r.MGyro.CFrame = cam RunService.Heartbeat:Wait()
-                end
-            end)
-        else if r:FindFirstChild("MVel") then r.MVel:Destroy() end if r:FindFirstChild("MGyro") then r.MGyro:Destroy() end h:ChangeState(Enum.HumanoidStateType.GettingUp) end
-    end)
-    bInv.MouseButton1Click:Connect(function()
-        inv = not inv bInv.Text = inv and "Invis: ON" or "Invis: OFF" bInv.BackgroundColor3 = inv and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(55, 55, 55)
-        if P.Character then for _, p in ipairs(P.Character:GetDescendants()) do if (p:IsA("BasePart") or p:IsA("Decal")) and p.Name ~= "HumanoidRootPart" then p.Transparency = inv and 1 or 0 end end end
-    end)
+local SG = Instance.new("ScreenGui", P.PlayerGui) SG.Name, SG.ResetOnSpawn = "ManausMovementPanel", false
+local MF = Instance.new("Frame", SG) MF.Size, MF.Position, MF.BackgroundColor3, MF.BackgroundTransparency, MF.Active, MF.Draggable = UDim2.new(0, 240, 0, 350), UDim2.new(0.05, 0, 0.2, 0), Color3.fromRGB(15,15,15), 0.75, true, true
+Instance.new("UICorner", MF).CornerRadius = UDim.new(0, 12)
+
+-- DISEÑO NUEVO: Borde azul brillante
+local Borde = Instance.new("UIStroke", MF) Borde.Color, Borde.Thickness, Borde.ApplyStrokeMode = Color3.fromRGB(0, 150, 255), 2, Enum.ApplyStrokeMode.Border
+
+local T = Instance.new("TextLabel", MF) T.Size, T.BackgroundColor3, T.BackgroundTransparency, T.Text, T.TextColor3, T.Font, T.TextSize, T.ZIndex = UDim2.new(1, 0, 0, 40), Color3.fromRGB(0, 100, 200), 0.4, "MANAU'S MOVEMENT v1.6", Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 16, 3
+Instance.new("UICorner", T).CornerRadius = UDim.new(0, 12)
+
+local BC = Instance.new("TextButton", MF) BC.Size, BC.Position, BC.BackgroundColor3, BC.Text, BC.TextColor3, BC.Font, BC.TextSize, BC.ZIndex = UDim2.new(0, 30, 0, 30), UDim2.new(1, -35, 0, 5), Color3.fromRGB(180,40,40), "X", Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 16, 4
+Instance.new("UICorner", BC).CornerRadius = UDim.new(0, 6)
+
+local BT = Instance.new("TextButton", SG) BT.Size, BT.Position, BT.BackgroundColor3, BT.Text, BT.TextColor3, BT.Font, BT.TextSize, BT.Visible, BT.ZIndex = UDim2.new(0, 40, 0, 40), UDim2.new(0, 15, 0, 15), Color3.fromRGB(20,20,20), "M", Color3.fromRGB(0, 150, 255), Enum.Font.SourceSansBold, 18, false, 4
+Instance.new("UICorner", BT).CornerRadius = UDim.new(0, 20)
+local BTBorde = Instance.new("UIStroke", BT) BTBorde.Color, BTBorde.Thickness = Color3.fromRGB(0, 150, 255), 1.5
+
+BC.MouseButton1Click:Connect(function() MF.Visible, BT.Visible = false, true end)
+BT.MouseButton1Click:Connect(function() MF.Visible, BT.Visible = true, false end)
+
+local SF = Instance.new("ScrollingFrame", MF) SF.Size, SF.Position, SF.BackgroundTransparency, SF.CanvasSize, SF.ScrollBarThickness, SF.ZIndex = UDim2.new(1, 0, 1, -45), UDim2.new(0, 0, 0, 45), 1, UDim2.new(0, 0, 0, 400), 6, 2
+
+local function cB(no, tx, po)
+    local b = Instance.new("TextButton", SF) b.Name, b.Size, b.Position, b.BackgroundColor3, b.BackgroundTransparency, b.Text, b.TextColor3, b.Font, b.TextSize, b.ZIndex = no, UDim2.new(0, 95, 0, 40), po, Color3.fromRGB(30,30,30), 0.3, tx, Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 13, 2
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8) 
+    Instance.new("UIStroke", b).Color = Color3.fromRGB(0, 100, 200) return b
+end
+local function cE(no, tx, po)
+    local l = Instance.new("TextLabel", SF) l.Name, l.Size, l.Position, l.BackgroundTransparency, l.Text, l.TextColor3, l.Font, l.TextSize, l.ZIndex = no, UDim2.new(0, 205, 0, 20), po, 1, tx, Color3.fromRGB(220,220,220), Enum.Font.SourceSansItalic, 13, 2 return l
 end
 
-local KG = Instance.new("ScreenGui", P.PlayerGui) KG.Name, KG.ResetOnSpawn = "ManausKeySystem", false
-local KF = Instance.new("Frame", KG) KF.Size, KF.Position, KF.BackgroundColor3, KF.Active, KF.Draggable = UDim2.new(0, 260, 0, 160), UDim2.new(0.4, 0, 0.4, 0), Color3.fromRGB(25, 25, 25), true, true
-Instance.new("UICorner", KF).CornerRadius = UDim.new(0, 10)
-local KT = Instance.new("TextLabel", KF) KT.Size, KT.BackgroundColor3, KT.Text, KT.TextColor3, KT.Font, KT.TextSize = UDim2.new(1, 0, 0, 35), Color3.fromRGB(35, 35, 35), "MANAU'S SYSTEM - KEY REQUIRED", Color3.fromRGB(255, 255, 255), Enum.Font.SourceSansBold, 13
-Instance.new("UICorner", KT).CornerRadius = UDim.new(0, 10)
-local IB = Instance.new("TextBox", KF) IB.Size, IB.Position, IB.BackgroundColor3, IB.Text, IB.PlaceholderText, IB.TextColor3, IB.Font, IB.TextSize = UDim2.new(0, 220, 0, 35), UDim2.new(0, 20, 0, 55), Color3.fromRGB(45, 45, 45), "", "Ingresa la contraseña aquí...", Color3.fromRGB(255, 255, 255), Enum.Font.SourceSans, 14
-Instance.new("UICorner", IB).CornerRadius = UDim.new(0, 6)
-local BV = Instance.new("TextButton", KF) BV.Size, BV.Position, BV.BackgroundColor3, BV.Text, BV.TextColor3, BV.Font, BV.TextSize = UDim2.new(0, 220, 0, 40), UDim2.new(0, 20, 0, 105), Color3.fromRGB(0, 130, 200), "VERIFICAR CONTRASEÑA", Color3.fromRGB(255, 255, 255), Enum.Font.SourceSansBold, 14
-Instance.new("UICorner", BV).CornerRadius = UDim.new(0, 6)
+local bFly, bInv = cB("FlyB", "Fly: OFF", UDim2.new(0, 15, 0, 15)), cB("InvB", "Invis: OFF", UDim2.new(0, 125, 0, 15))
+local bFSM, bFSA = cB("FSM", "- Vel. Vuelo", UDim2.new(0, 15, 0, 70)), cB("FSA", "+ Vel. Vuelo", UDim2.new(0, 125, 0, 70))
+local lFS = cE("LFS", "Velocidad Vuelo: 60", UDim2.new(0, 15, 0, 115))
+local bWM, bWA = cB("WMe", "- WalkSpeed", UDim2.new(0, 15, 0, 145)), cB("WMa", "+ WalkSpeed", UDim2.new(0, 125, 0, 145))
+local lWS = cE("LWS", "Velocidad Caminar: 16", UDim2.new(0, 15, 0, 190))
+local bJM, bJA = cB("JMe", "- Salto", UDim2.new(0, 15, 0, 220)), cB("JMa", "+ Salto", UDim2.new(0, 125, 0, 220))
+local lJP = cE("LJP", "Poder de Salto: 50", UDim2.new(0, 15, 0, 265))
+local bIJ = cB("BIJ", "Inf Jump: OFF", UDim2.new(0, 15, 0, 295)) bIJ.Size = UDim2.new(0, 205, 0, 40)
+local bNC = cB("BNC", "Noclip: OFF", UDim2.new(0, 15, 0, 345)) bNC.Size = UDim2.new(0, 205, 0, 40)
 
-BV.MouseButton1Click:Connect(function()
-    if IB.Text == "MANAU-3MGU-fCKv-Hg99" then
-        BV.Text, BV.BackgroundColor3 = "¡ACCESO CONCEDIDO!", Color3.fromRGB(0, 150, 50)
-        task.wait(1) KG:Destroy() _G.CargarManaus()
-    else
-        BV.Text, BV.BackgroundColor3 = "CLAVE INCORRECTA", Color3.fromRGB(150, 40, 40)
-        task.wait(1.2) BV.Text, BV.BackgroundColor3 = "VERIFICAR CONTRASEÑA", Color3.fromRGB(0, 130, 200)
+local function act()
+    lFS.Text = "Velocidad Vuelo: " .. vv local h = miH()
+    if h then 
+        lWS.Text = "Velocidad Caminar: " .. math.floor(h.WalkSpeed) 
+        lJP.Text = h.UseJumpPower and ("Poder de Salto: " .. math.floor(h.JumpPower)) or ("Altura de Salto: " .. math.floor(h.JumpHeight)) 
+    end
+end
+
+task.spawn(function() 
+    while true do 
+        act() local h = miH() 
+        if h and (h:GetState() == Enum.HumanoidStateType.Ragdoll or h:GetState() == Enum.HumanoidStateType.FallingDown) then 
+            h:ChangeState(Enum.HumanoidStateType.GettingUp) 
+        end 
+        task.wait(0.3) 
+    end 
+end)
+
+Run.Stepped:Connect(function() 
+    if ncl and P.Character then 
+        for _, p in ipairs(P.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end 
+    end 
+end)
+
+bFSA.MouseButton1Click:Connect(function() vv = math.clamp(vv + 15, 10, 500) act() end)
+bFSM.MouseButton1Click:Connect(function() vv = math.clamp(vv - 15, 10, 500) act() end)
+bWA.MouseButton1Click:Connect(function() local h = miH() if h then h.WalkSpeed = h.WalkSpeed + 10 act() end end)
+bWM.MouseButton1Click:Connect(function() local h = miH() if h then h.WalkSpeed = math.max(0, h.WalkSpeed - 10) act() end end)
+bJA.MouseButton1Click:Connect(function() local h = miH() if h then if h.UseJumpPower then h.JumpPower = h.JumpPower + 15 else h.JumpHeight = h.JumpHeight + 5 end act() end end)
+bJM.MouseButton1Click:Connect(function() local h = miH() if h then if h.UseJumpPower then h.JumpPower = math.max(0, h.JumpPower - 15) else h.JumpHeight = math.max(0, h.JumpHeight - 5) end act() end end)
+
+bIJ.MouseButton1Click:Connect(function() 
+    inf = not inf bIJ.Text = inf and "Inf Jump: ON" or "Inf Jump: OFF"
+    bIJ.BackgroundColor3 = inf and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(30, 30, 30) 
+end)
+
+bNC.MouseButton1Click:Connect(function() 
+    ncl = not ncl bNC.Text = ncl and "Noclip: ON" or "Noclip: OFF"
+    bNC.BackgroundColor3 = ncl and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(30, 30, 30) 
+end)
+
+UIS.JumpRequest:Connect(function() if inf then local h = miH() if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end end)
+
+bFly.MouseButton1Click:Connect(function()
+    vol = not vol bFly.Text = vol and "Fly: ON" or "Fly: OFF" bFly.BackgroundColor3 = vol and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(30, 30, 30)
+    local r, h = miR(), miH() if not r or not h then return end
+    if vol then
+        h.PlatformStand = true
+        flyConnection = Run.RenderStepped:Connect(function(dt)
+            local cr, ch = miR(), miH()
+            if not cr or not ch or not vol then if flyConnection then flyConnection:Disconnect() end return end
+            local cam = workspace.CurrentCamera.CFrame
+            local d = Vector3.new(0, 0, 0)
+            if UIS:IsKeyDown(Enum.KeyCode.W) then d = d + cam.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S) then d = d - cam.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A) then d = d - cam.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D) then d = d + cam.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.Space) then d = d + Vector3.new(0, 1, 0) end
+            if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then d = d - Vector3.new(0, 1, 0) end
+            
+            if d.Magnitude > 0 then cr.CFrame = CFrame.new(cr.Position, cr.Position + cam.LookVector) * CFrame.new(d.Unit * (vv * dt))
+            else cr.CFrame = CFrame.new(cr.Position, cr.Position + cam.LookVector) end
+            cr.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        end)
+    else 
+        if flyConnection then flyConnection:Disconnect() end
+        if h then h.PlatformStand = false h:ChangeState(Enum.HumanoidStateType.GettingUp) end 
     end
 end)
+
+bInv.MouseButton1Click:Connect(function()
+    inv = not inv bInv.Text = inv and "Invis: ON" or "Invis: OFF" bInv.BackgroundColor3 = inv and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(30, 30, 30)
+    if P.Character then 
+        for _, p in ipairs(P.Character:GetDescendants()) do 
+            if (p:IsA("BasePart") or p:IsA("Decal")) and p.Name ~= "HumanoidRootPart" then 
+                if inv then partesOcultas[p] = p.Transparency p.Transparency = 1 else p.Transparency = partesOcultas[p] or 0 end
+            end 
+        end 
+        if not inv then table.clear(partesOcultas) end
+    end
+end)
+
+local Plrs = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local Run = game:GetService("RunService")
+local P = Plrs.LocalPlayer
+
+if P:WaitForChild("PlayerGui"):FindFirstChild("ManausCombatPanel") then P.PlayerGui.ManausCombatPanel:Destroy() end
+
+local esp, cTPState, listaAbierta = false, false, false
+local espBoxes = {}
+
+local function miH() return P.Character and P.Character:FindFirstChildOfClass("Humanoid") end
+local function miR() return P.Character and P.Character:FindFirstChild("HumanoidRootPart") end
+
+local SG = Instance.new("ScreenGui", P.PlayerGui) SG.Name, SG.ResetOnSpawn = "ManausCombatPanel", false
+local MF = Instance.new("Frame", SG) MF.Size, MF.Position, MF.BackgroundColor3, MF.BackgroundTransparency, MF.Active, MF.Draggable = UDim2.new(0, 240, 0, 310), UDim2.new(0.05, 0, 0.5, 0), Color3.fromRGB(15,15,15), 0.75, true, true
+Instance.new("UICorner", MF).CornerRadius = UDim.new(0, 12)
+
+-- DISEÑO NUEVO: Borde azul brillante
+local Borde = Instance.new("UIStroke", MF) Borde.Color, Borde.Thickness, Borde.ApplyStrokeMode = Color3.fromRGB(0, 150, 255), 2, Enum.ApplyStrokeMode.Border
+
+local T = Instance.new("TextLabel", MF) T.Size, T.BackgroundColor3, T.BackgroundTransparency, T.Text, T.TextColor3, T.Font, T.TextSize, T.ZIndex = UDim2.new(1, 0, 0, 40), Color3.fromRGB(0, 100, 200), 0.4, "MANAU'S COMBAT MÓDULO", Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 15, 3
+Instance.new("UICorner", T).CornerRadius = UDim.new(0, 12)
+
+local BC = Instance.new("TextButton", MF) BC.Size, BC.Position, BC.BackgroundColor3, BC.Text, BC.TextColor3, BC.Font, BC.TextSize, BC.ZIndex = UDim2.new(0, 30, 0, 30), UDim2.new(1, -35, 0, 5), Color3.fromRGB(180,40,40), "X", Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 16, 4
+Instance.new("UICorner", BC).CornerRadius = UDim.new(0, 6)
+
+local BT = Instance.new("TextButton", SG) BT.Size, BT.Position, BT.BackgroundColor3, BT.Text, BT.TextColor3, BT.Font, BT.TextSize, BT.Visible, BT.ZIndex = UDim2.new(0, 40, 0, 40), UDim2.new(0, 15, 0, 60), Color3.fromRGB(20,20,20), "M", Color3.fromRGB(255,50,50), Enum.Font.SourceSansBold, 18, false, 4
+Instance.new("UICorner", BT).CornerRadius = UDim.new(0, 20)
+local BTBorde = Instance.new("UIStroke", BT) BTBorde.Color, BTBorde.Thickness = Color3.fromRGB(255, 50, 50), 1.5
+
+BC.MouseButton1Click:Connect(function() MF.Visible, BT.Visible = false, true end)
+BT.MouseButton1Click:Connect(function() MF.Visible, BT.Visible = true, false end)
+
+local function cB(tx, po, color)
+    local b = Instance.new("TextButton", MF) b.Size, b.Position, b.BackgroundColor3, b.BackgroundTransparency, b.Text, b.TextColor3, b.Font, b.TextSize = UDim2.new(0, 210, 0, 40), po, color or Color3.fromRGB(30,30,30), color and 0 or 0.3, tx, Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 14
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8) 
+    if not color then Instance.new("UIStroke", b).Color = Color3.fromRGB(0, 100, 200) end return b
+end
+
+local bESP = cB("Wallhack / ESP: OFF", UDim2.new(0, 15, 0, 55))
+local bTPMenu = cB("Seleccionar Jugador ➔", UDim2.new(0, 15, 0, 105))
+local bCtrl = cB("Ctrl + Click Teleport: OFF", UDim2.new(0, 15, 0, 155))
+local bKill = cB("Suicidarse (Reset)", UDim2.new(0, 15, 0, 205), Color3.fromRGB(140, 35, 35))
+
+-- Ventana de Jugadores también con transparencia y borde azul
+local PLFrame = Instance.new("Frame", SG) PLFrame.Size, PLFrame.Position, PLFrame.BackgroundColor3, PLFrame.BackgroundTransparency, PLFrame.Visible = UDim2.new(0, 180, 0, 200), UDim2.new(0.05, 245, 0, 50), Color3.fromRGB(15,15,15), 0.75, false
+Instance.new("UICorner", PLFrame).CornerRadius = UDim.new(0, 10)
+local PLBorde = Instance.new("UIStroke", PLFrame) PLBorde.Color, PLBorde.Thickness = Color3.fromRGB(0, 150, 255), 2
+
+local PLScroll = Instance.new("ScrollingFrame", PLFrame) PLScroll.Size, PLScroll.Position, PLScroll.BackgroundTransparency, PLScroll.CanvasSize, PLScroll.ScrollBarThickness = UDim2.new(1, -10, 1, -10), UDim2.new(0, 5, 0, 5), 1, UDim2.new(0, 0, 0, 0), 4
+local UIList = Instance.new("UIListLayout", PLScroll) UIList.SortOrder, UIList.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 5)
+
+local function actualizarLista()
+    for _, child in ipairs(PLScroll:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+    local count = 0
+    for _, pl in ipairs(Plrs:GetPlayers()) do
+        if pl ~= P then
+            count = count + 1
+            local pBtn = Instance.new("TextButton", PLScroll)
+            pBtn.Size, pBtn.BackgroundColor3, pBtn.BackgroundTransparency, pBtn.Text, pBtn.TextColor3, pBtn.Font, pBtn.TextSize = UDim2.new(1, -5, 0, 30), Color3.fromRGB(30,30,30), 0.3, pl.DisplayName or pl.Name, Color3.fromRGB(255,255,255), Enum.Font.SourceSansBold, 13
+            Instance.new("UICorner", pBtn).CornerRadius = UDim.new(0, 6)
+            Instance.new("UIStroke", pBtn).Color = Color3.fromRGB(0, 100, 200)
+            
+            pBtn.MouseButton1Click:Connect(function()
+                local r = miR()
+                if r and pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") then
+                    r.CFrame = pl.Character.HumanoidRootPart.CFrame * CFrame.new(0, 2, 0)
+                end
+            end)
+        end
+    end
+    PLScroll.CanvasSize = UDim2.new(0, 0, 0, count * 35)
+end
+
+bTPMenu.MouseButton1Click:Connect(function()
+    listaAbierta = not listaAbierta
+    PLFrame.Visible = listaAbierta
+    if listaAbierta then actualizarLista() end
+end)
+
+Plrs.PlayerAdded:Connect(function() if listaAbierta then actualizarLista() end end)
+Plrs.PlayerRemoving:Connect(function() if listaAbierta then actualizarLista() end end)
+
+bESP.MouseButton1Click:Connect(function()
+    esp = not esp bESP.Text = esp and "Wallhack / ESP: ON" or "Wallhack / ESP: OFF"
+    bESP.BackgroundColor3 = esp and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(30, 30, 30)
+    if not esp then for _, v in pairs(espBoxes) do if v then v:Destroy() end end table.clear(espBoxes) end
+end)
+
+Run.RenderStepped:Connect(function()
+    if esp then
+        for _, pl in ipairs(Plrs:GetPlayers()) do
+            if pl ~= P and pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") and pl.Character:FindFirstChildOfClass("Humanoid") and pl.Character.Humanoid.Health > 0 then
+                if not espBoxes[pl] or not espBoxes[pl]:FindFirstChild("Box") then
+                    if espBoxes[pl] then espBoxes[pl]:Destroy() end
+                    local b = Instance.new("Highlight") b.Name = "Box" b.FillColor = Color3.fromRGB(0, 255, 150)
+                    b.FillTransparency = 0.6 b.OutlineColor = Color3.fromRGB(255, 255, 255) b.Adornee = pl.Character b.Parent = game.CoreGui
+                    espBoxes[pl] = b
+                end
+            else if espBoxes[pl] then espBoxes[pl]:Destroy() espBoxes[pl] = nil end end
+        end
+    end
+end)
+
+bCtrl.MouseButton1Click:Connect(function()
+    cTPState = not cTPState bCtrl.Text = cTPState and "Ctrl + Click Teleport: ON" or "Ctrl + Click Teleport: OFF"
+    bCtrl.BackgroundColor3 = cTPState and Color3.fromRGB(0, 150, 50) or Color3.fromRGB(30, 30, 30)
+end)
+
+UIS.InputBegan:Connect(function(input, gpe)
+    if not gpe and cTPState and input.UserInputType == Enum.UserInputType.MouseButton1 and UIS:IsKeyDown(Enum.KeyCode.LeftControl) then
+        local m = P:GetMouse() local r = miR() if r and m.Target then r.CFrame = CFrame.new(m.Hit.Position + Vector3.new(0, 3, 0)) end
+    end
+end)
+
+bKill.MouseButton1Click:Connect(function() local h = miH() if h then h.Health = 0 end end)
